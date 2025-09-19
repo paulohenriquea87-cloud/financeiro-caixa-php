@@ -1,0 +1,7 @@
+tunnel: ${CLOUDFLARE_TUNNEL_ID}
+credentials-file: /etc/cloudflared/credentials.json
+
+ingress:
+  - hostname: caixa.seudominio.com
+    service: http://web:80
+  - service: http_status:404

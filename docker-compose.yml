@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: financeiro-php
+    volumes:
+      - .:/var/www/html
+    networks:
+      - financeiro-net
+
+  web:
+    image: nginx:latest
+    container_name: financeiro-nginx
+    volumes:
+      - .:/var/www/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    expose:
+      - "80"
+    depends_on:
+      - app
+    networks:
+      - financeiro-net
+
+  cloudflared:
+    build:
+      context: .
+      dockerfile: Dockerfile.cloudflared
+    container_name: financeiro-cloudflared
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    volumes:
+      - ./cloudflared-config.yml:/etc/cloudflared/config.yml
+      - ./cloudflared-creds:/etc/cloudflared
+    restart: unless-stopped
+    networks:
+      - financeiro-net
+
+networks:
+  financeiro-net:
+    driver: bridge

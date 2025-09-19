@@ -1,0 +1,7 @@
+FROM cloudflare/cloudflared:latest
+
+WORKDIR /etc/cloudflared
+
+COPY cloudflared-config.yml /etc/cloudflared/config.yml
+
+CMD ["tunnel", "run"]
